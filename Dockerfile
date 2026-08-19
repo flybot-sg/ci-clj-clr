@@ -1,7 +1,18 @@
+# --- ClojureCLR builder ---
+# The fork's releases publish only net462 DLLs (for the Unity editor), no
+# runnable net6+ Clojure.Main, so compile it from the pinned tag's source.
+FROM mcr.microsoft.com/dotnet/sdk:6.0 AS clojureclr-builder
+ARG CLOJURE_CLR_TAG=clojure-1.11.0-flybot2
+ADD https://github.com/flybot-sg/clojure-clr/archive/refs/tags/${CLOJURE_CLR_TAG}.tar.gz /tmp/clojure-clr.tar.gz
+RUN mkdir /clojure-clr-src && \
+    tar -xzf /tmp/clojure-clr.tar.gz -C /clojure-clr-src --strip-components=1 && \
+    dotnet publish /clojure-clr-src/Clojure/Clojure.Main/Clojure.Main.csproj \
+      -f net6.0 -c Release -o /clojure-clr-out --nologo -v q
+
 FROM debian:bookworm-slim
 
 LABEL org.opencontainers.image.source="https://github.com/flybot-sg/ci-clj-clr"
-LABEL org.opencontainers.image.description="CI build image with JVM Clojure, Babashka, Mono, and Nostrand for running tests on both JVM and CLR"
+LABEL org.opencontainers.image.description="CI build image with JVM Clojure, Babashka, Mono, Nostrand (MAGIC), and ClojureCLR (cljr) for running tests on JVM and CLR"
 LABEL org.opencontainers.image.licenses="MIT"
 
 # --- System packages + Temurin JDK 21 ---
@@ -54,12 +65,47 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x -o /tmp/nodesource-setup.sh
 
 # --- Nostrand (MAGIC task runner / dependency manager) ---
 # Installed from the flybot-sg/magic release tarball.
-ARG MAGIC_VERSION=v0.11.0
+ARG MAGIC_VERSION=v0.12.0
 RUN curl -fsSL "https://raw.githubusercontent.com/flybot-sg/magic/main/install/nos.sh" \
       | MAGIC_VERSION="${MAGIC_VERSION}" \
         INSTALL_DIR=/opt/nostrand \
         INSTALL_LINK=/usr/local/bin/nos \
         bash
+
+# --- .NET SDK (hosts the ClojureCLR dotnet tools) ---
+# dotnet-install.sh handles both amd64 and arm64 (the Microsoft apt repo
+# does not ship arm64 .NET packages for Debian).
+ARG DOTNET_CHANNEL=8.0
+ENV DOTNET_ROOT=/usr/share/dotnet \
+    DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+    DOTNET_NOLOGO=1 \
+    NUGET_XMLDOC_MODE=skip
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends libicu72 && \
+    rm -rf /var/lib/apt/lists/* && \
+    curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh && \
+    bash /tmp/dotnet-install.sh --channel "${DOTNET_CHANNEL}" --install-dir "${DOTNET_ROOT}" && \
+    rm -f /tmp/dotnet-install.sh && \
+    ln -s "${DOTNET_ROOT}/dotnet" /usr/local/bin/dotnet && \
+    dotnet --info
+
+# --- ClojureCLR (cljr) ---
+# Why the fork and not NuGet: see "Test lanes" in the README.
+ARG CLOJURE_CLJR_VERSION=0.1.0-alpha11
+ENV DOTNET_TOOLS=/usr/local/dotnet-tools
+ENV PATH="${DOTNET_TOOLS}:${PATH}"
+# The fork build targets net6.0 (EOL); roll forward to the installed .NET 8
+# runtime instead of shipping a second, unsupported runtime.
+ENV DOTNET_ROLL_FORWARD=Major
+COPY --from=clojureclr-builder /clojure-clr-out /opt/clojure-clr
+# The wrapper must be bash: the cljr driver passes the basis to its exec
+# subprocess via a `clojure.basis` env var, and dash (/bin/sh) strips env
+# vars whose names are not valid shell identifiers.
+RUN printf '#!/bin/bash\nexec dotnet /opt/clojure-clr/Clojure.Main.dll "$@"\n' > /usr/local/bin/Clojure.Main && \
+    chmod +x /usr/local/bin/Clojure.Main && \
+    dotnet tool install --tool-path "${DOTNET_TOOLS}" Clojure.Cljr --version "${CLOJURE_CLJR_VERSION}" && \
+    rm -rf /root/.nuget/packages && \
+    Clojure.Main -e '(println "ClojureCLR" (clojure-version))'
 
 # --- SSH config for CI jobs that clone private deps via SSH_PRIVATE_KEY ---
 COPY .ssh/config /root/.ssh/config

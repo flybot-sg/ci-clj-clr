@@ -8,11 +8,26 @@
 
 <br>
 
-CI build image with JVM Clojure, Babashka, Mono, and [Nostrand](https://github.com/flybot-sg/magic) for running tests on both JVM and CLR.
+CI build image with JVM Clojure, Babashka, Mono, [Nostrand](https://github.com/flybot-sg/magic) (MAGIC), and [ClojureCLR](https://github.com/clojure/clojure-clr) (`cljr`) for running tests on JVM and CLR.
 
 ```bash
 docker pull ghcr.io/flybot-sg/ci-clj-clr:<version>
 ```
+
+## Rationale
+
+Unity developers who want to build Clojure source for mobile and console need MAGIC.
+
+They can still use ClojureCLR for their daily work in the Unity editor. It is faster at hot reloading Clojure code in .NET memory.
+
+Caveat: MAGIC supports Clojure 1.10, with ongoing work toward 1.11. So we forked ClojureCLR 1.11, then fixed and backported a few things so both compilers agree.
+
+So the Unity Clojure workflow we recommend:
+
+- The editor runs [ClojureCLR](https://github.com/flybot-sg/clojure-clr) 1.11 for daily development. 
+- IL2CPP player builds run [MAGIC](https://github.com/flybot-sg/magic). 
+
+Our libraries also run on the JVM backend. So a lib must behave the same on all three compilers. This image carries all three, so a library's CI can test its code on each.
 
 ## What's inside
 
@@ -23,9 +38,55 @@ docker pull ghcr.io/flybot-sg/ci-clj-clr:<version>
 | Babashka | 1.12.216 | Task runner and scripting |
 | Node.js | 24.x | shadow-cljs support |
 | Mono | 6.x | Hosts Nostrand (net471 target) |
-| Nostrand | pinned via `MAGIC_VERSION` ARG | [MAGIC](https://github.com/flybot-sg/magic) task runner, dep manager, and REPL |
+| Nostrand | v0.12.0 | [MAGIC](https://github.com/flybot-sg/magic) task runner, dep manager, and REPL |
+| .NET SDK | 8.0 (LTS) | Hosts the ClojureCLR runtime and dotnet tools |
+| ClojureCLR (`Clojure.Main`) | [flybot-sg/clojure-clr](https://github.com/flybot-sg/clojure-clr) `1.11.0-flybot2` | ClojureCLR runtime, mirrors the editor |
+| `cljr` CLI (`Clojure.Cljr`) | 0.1.0-alpha11 | deps/CLI tooling for ClojureCLR (`cljr -X:test`) |
 
-> The image version is independent of the bundled MAGIC version (the image also tracks JDK / Clojure / Node / Mono / Babashka); each MAGIC release ships a new image. The exact MAGIC pin lives in the `MAGIC_VERSION` ARG in the `Dockerfile`, the single source of truth.
+Each MAGIC release ships a new image. Versions are pinned by `Dockerfile` ARGs:
+
+| ARG | Default | Pins |
+|-----|---------|------|
+| `MAGIC_VERSION` | `v0.12.0` | Nostrand / MAGIC release |
+| `CLOJURE_CLR_TAG` | `clojure-1.11.0-flybot2` | ClojureCLR fork tag; a builder stage compiles `Clojure.Main` from its source tarball |
+| `CLOJURE_CLJR_VERSION` | `0.1.0-alpha11` | `cljr` CLI (`Clojure.Cljr` dotnet tool) |
+| `DOTNET_CHANNEL` | `8.0` | .NET SDK channel |
+| `BB_VERSION` | `1.12.216` | Babashka |
+
+## Test lanes
+
+Consumer libraries run their test suite on each target, all provided by this image:
+
+| Lane | Compiler | Command |
+|------|----------|---------|
+| `jvm` | JVM Clojure | `clojure -X:test` (or the lib's usual JVM runner) |
+| `magic` | [MAGIC](https://github.com/flybot-sg/magic) (AOT, IL2CPP-friendly) | `nos test` |
+| `cljr` | forked [ClojureCLR](https://github.com/flybot-sg/clojure-clr) 1.11 | `cljr -X:test` |
+| `cljs` | ClojureScript (compiles on the JVM, runs on Node.js) | the lib's cljs runner, e.g. `clojure -M:cljs-test` |
+
+The bundled ClojureCLR is our fork, [flybot-sg/clojure-clr](https://github.com/flybot-sg/clojure-clr), not the NuGet `1.11.0` package. Upstream develops on 1.12+ but Magic is not yet there.
+The fork is 1.11 plus:
+
+- Backports of the post-1.11 upstream work the `cljr` CLI needs to run
+- Backports of other fixes David Miller shipped after 1.11
+- Our own fixes, found while running ClojureCLR next to MAGIC
+
+To set up a lib for the CLR lanes (`deps-clr.edn`, test aliases), see [clr-dependency-files.md](https://github.com/flybot-sg/magic/blob/main/docs/clr-dependency-files.md) and [porting-libraries-to-magic.md](https://github.com/flybot-sg/magic/blob/main/docs/porting-libraries-to-magic.md).
+
+Example GitLab CI jobs, one per lane:
+
+```yaml
+image: ghcr.io/flybot-sg/ci-clj-clr:<version>
+
+test-jvm:
+  script: clojure -X:test
+
+test-magic:
+  script: nos test
+
+test-cljr:
+  script: cljr -X:test
+```
 
 ## Usage
 
