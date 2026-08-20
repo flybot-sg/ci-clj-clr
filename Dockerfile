@@ -2,7 +2,7 @@
 # The fork's releases publish only net462 DLLs (for the Unity editor), no
 # runnable net6+ Clojure.Main, so compile it from the pinned tag's source.
 FROM mcr.microsoft.com/dotnet/sdk:6.0 AS clojureclr-builder
-ARG CLOJURE_CLR_TAG=clojure-1.11.0-flybot2
+ARG CLOJURE_CLR_TAG=clojure-1.11.0-flybot3
 ADD https://github.com/flybot-sg/clojure-clr/archive/refs/tags/${CLOJURE_CLR_TAG}.tar.gz /tmp/clojure-clr.tar.gz
 RUN mkdir /clojure-clr-src && \
     tar -xzf /tmp/clojure-clr.tar.gz -C /clojure-clr-src --strip-components=1 && \
@@ -65,7 +65,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x -o /tmp/nodesource-setup.sh
 
 # --- Nostrand (MAGIC task runner / dependency manager) ---
 # Installed from the flybot-sg/magic release tarball.
-ARG MAGIC_VERSION=v0.12.0
+ARG MAGIC_VERSION=v0.12.1
 RUN curl -fsSL "https://raw.githubusercontent.com/flybot-sg/magic/main/install/nos.sh" \
       | MAGIC_VERSION="${MAGIC_VERSION}" \
         INSTALL_DIR=/opt/nostrand \
