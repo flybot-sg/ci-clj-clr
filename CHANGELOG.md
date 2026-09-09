@@ -11,6 +11,8 @@ and [the fork's](https://github.com/flybot-sg/clojure-clr/blob/main/CHANGES_FLYB
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-09-09
+
 ### Changed
 
 - The image installs ClojureCLR from the fork's `Clojure.Main` dotnet tool package. It no longer compiles `Clojure.Main` from the tag's source. A laptop installs the same package, so it runs the same runtime as CI.
