@@ -84,7 +84,7 @@ RUN apt-get update && \
     dotnet --info
 
 # --- ClojureCLR (cljr) ---
-# Why the fork and not NuGet: see "Test lanes" in the README.
+# Why the fork and not NuGet: see "Test targets" in the README.
 # cljr starts whatever `Clojure.Main` PATH resolves to, so it starts the fork's
 # tool package from ${DOTNET_TOOLS}.
 ARG CLOJURE_CLR_VERSION=1.11.0-flybot5

@@ -54,11 +54,11 @@ Each MAGIC release ships a new image. Versions are pinned by `Dockerfile` ARGs:
 | `DOTNET_CHANNEL` | `8.0` | .NET SDK channel |
 | `BB_VERSION` | `1.12.216` | Babashka |
 
-## Test lanes
+## Test targets
 
 Consumer libraries run their test suite on each target, all provided by this image:
 
-| Lane | Compiler | Command |
+| Target | Compiler | Command |
 |------|----------|---------|
 | `jvm` | JVM Clojure | `clojure -X:test` (or the lib's usual JVM runner) |
 | `magic` | [MAGIC](https://github.com/flybot-sg/magic) (AOT, IL2CPP-friendly) | `nos test` |
@@ -72,9 +72,9 @@ The fork is 1.11 plus:
 - Backports of other fixes David Miller shipped after 1.11
 - Our own fixes, found while running ClojureCLR next to MAGIC
 
-To set up a lib for the CLR lanes (`deps-clr.edn`, test aliases), see [clr-dependency-files.md](https://github.com/flybot-sg/magic/blob/main/docs/clr-dependency-files.md) and [porting-libraries-to-magic.md](https://github.com/flybot-sg/magic/blob/main/docs/porting-libraries-to-magic.md).
+To set up a lib for the CLR targets (`deps-clr.edn`, test aliases), see [clr-dependency-files.md](https://github.com/flybot-sg/magic/blob/main/docs/clr-dependency-files.md) and [porting-libraries-to-magic.md](https://github.com/flybot-sg/magic/blob/main/docs/porting-libraries-to-magic.md).
 
-Example GitLab CI jobs, one per lane:
+Example GitLab CI jobs, one per target:
 
 ```yaml
 image: ghcr.io/flybot-sg/ci-clj-clr:<version>
@@ -110,7 +110,13 @@ The image supports an optional `SSH_PRIVATE_KEY` environment variable. When set,
 
 ```bash
 # 1. Bump version in version.edn
-# 2. Commit
-# 3. Tag and push — GitHub Actions builds and pushes to GHCR
+# 2. Rename [Unreleased] in CHANGELOG.md to that version, dated today
+# 3. Commit
+# 4. Tag and push. GitHub Actions builds and pushes to GHCR
 bb tag
 ```
+
+## Docs
+
+- [CONTRIBUTING.md](CONTRIBUTING.md), issues, pull requests, commits, and the local gate.
+- [CHANGELOG.md](CHANGELOG.md), notable changes.
