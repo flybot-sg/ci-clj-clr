@@ -18,13 +18,13 @@ docker pull ghcr.io/flybot-sg/ci-clj-clr:<version>
 
 Unity developers who want to build Clojure source for mobile and console need MAGIC.
 
-In the Unity editor they can run either MAGIC or ClojureCLR. Both hot-reload Clojure code on save, and MAGIC enters Play faster.
+In the Unity editor they run MAGIC, which hot-reloads Clojure code on save. ClojureCLR stays available in the editor as a fallback.
 
 Caveat: MAGIC supports Clojure 1.10, with ongoing work toward 1.11. So we forked ClojureCLR 1.11, then fixed and backported a few things so both compilers agree.
 
 So the Unity Clojure workflow we recommend:
 
-- The editor runs [MAGIC](https://github.com/flybot-sg/magic) or [ClojureCLR](https://github.com/flybot-sg/clojure-clr) 1.11 for daily development.
+- The editor runs [MAGIC](https://github.com/flybot-sg/magic) for daily development, with [ClojureCLR](https://github.com/flybot-sg/clojure-clr) 1.11 as a fallback.
 - IL2CPP player builds run [MAGIC](https://github.com/flybot-sg/magic). 
 
 Our libraries also run on the JVM backend. So a lib must behave the same on all three compilers. This image carries all three, so a library's CI can test its code on each.
@@ -40,7 +40,7 @@ Our libraries also run on the JVM backend. So a lib must behave the same on all 
 | Mono | 6.x | Hosts Nostrand (net471 target) |
 | Nostrand | v0.14.0 | [MAGIC](https://github.com/flybot-sg/magic) task runner, dep manager, and REPL |
 | .NET SDK | 8.0 (LTS) | Hosts the ClojureCLR runtime and dotnet tools |
-| ClojureCLR (`Clojure.Main`) | [flybot-sg/clojure-clr](https://github.com/flybot-sg/clojure-clr) `1.11.0-flybot5` | ClojureCLR runtime, mirrors the editor |
+| ClojureCLR (`Clojure.Main`) | [flybot-sg/clojure-clr](https://github.com/flybot-sg/clojure-clr) `1.11.0-flybot5` | ClojureCLR runtime, the editor's fallback |
 | `cljr` CLI (`Clojure.Cljr`) | 0.1.0-alpha11 | deps/CLI tooling for ClojureCLR (`cljr -X:test`) |
 
 Each MAGIC release ships a new image. Versions are pinned by `Dockerfile` ARGs:
