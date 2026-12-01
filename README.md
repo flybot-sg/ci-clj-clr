@@ -18,13 +18,13 @@ docker pull ghcr.io/flybot-sg/ci-clj-clr:<version>
 
 Unity developers who want to build Clojure source for mobile and console need MAGIC.
 
-They can still use ClojureCLR for their daily work in the Unity editor. It is faster at hot reloading Clojure code in .NET memory.
+In the Unity editor they can run either MAGIC or ClojureCLR. Both hot-reload Clojure code on save, and MAGIC enters Play faster.
 
 Caveat: MAGIC supports Clojure 1.10, with ongoing work toward 1.11. So we forked ClojureCLR 1.11, then fixed and backported a few things so both compilers agree.
 
 So the Unity Clojure workflow we recommend:
 
-- The editor runs [ClojureCLR](https://github.com/flybot-sg/clojure-clr) 1.11 for daily development. 
+- The editor runs [MAGIC](https://github.com/flybot-sg/magic) or [ClojureCLR](https://github.com/flybot-sg/clojure-clr) 1.11 for daily development.
 - IL2CPP player builds run [MAGIC](https://github.com/flybot-sg/magic). 
 
 Our libraries also run on the JVM backend. So a lib must behave the same on all three compilers. This image carries all three, so a library's CI can test its code on each.
