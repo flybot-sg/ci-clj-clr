@@ -11,7 +11,7 @@ and [the fork's](https://github.com/flybot-sg/clojure-clr/blob/main/CHANGES_FLYB
 
 ## [Unreleased]
 
-## [2.9.0] - YYYY-MM-DD
+## [2.9.0] - 2026-12-01
 
 ### Changed
 
