@@ -11,6 +11,8 @@ and [the fork's](https://github.com/flybot-sg/clojure-clr/blob/main/CHANGES_FLYB
 
 ## [Unreleased]
 
+## [2.9.0] - YYYY-MM-DD
+
 ### Changed
 
 - MAGIC v0.13.0 to v0.14.0. A MAGIC Unity editor hot-reloads Clojure code on save, as ClojureCLR does.
