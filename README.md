@@ -38,7 +38,7 @@ Our libraries also run on the JVM backend. So a lib must behave the same on all 
 | Babashka | 1.12.216 | Task runner and scripting |
 | Node.js | 24.x | shadow-cljs support |
 | Mono | 6.x | Hosts Nostrand (net471 target) |
-| Nostrand | v0.13.0 | [MAGIC](https://github.com/flybot-sg/magic) task runner, dep manager, and REPL |
+| Nostrand | v0.14.0 | [MAGIC](https://github.com/flybot-sg/magic) task runner, dep manager, and REPL |
 | .NET SDK | 8.0 (LTS) | Hosts the ClojureCLR runtime and dotnet tools |
 | ClojureCLR (`Clojure.Main`) | [flybot-sg/clojure-clr](https://github.com/flybot-sg/clojure-clr) `1.11.0-flybot5` | ClojureCLR runtime, mirrors the editor |
 | `cljr` CLI (`Clojure.Cljr`) | 0.1.0-alpha11 | deps/CLI tooling for ClojureCLR (`cljr -X:test`) |
@@ -47,7 +47,7 @@ Each MAGIC release ships a new image. Versions are pinned by `Dockerfile` ARGs:
 
 | ARG | Default | Pins |
 |-----|---------|------|
-| `MAGIC_VERSION` | `v0.13.0` | Nostrand / MAGIC release |
+| `MAGIC_VERSION` | `v0.14.0` | Nostrand / MAGIC release |
 | `CLOJURE_CLR_VERSION` | `1.11.0-flybot5` | ClojureCLR fork; the image installs its `Clojure.Main` dotnet tool package from the matching release |
 | `CLOJURE_CLJR_VERSION` | `0.1.0-alpha11` | `cljr` CLI (`Clojure.Cljr` dotnet tool) |
 | `CLOJURE_CLI_VERSION` | `1.12.6.1673` | Clojure CLI (`brew-install` release) |
